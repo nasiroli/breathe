@@ -1,0 +1,219 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/*
+ * Breathe design system — semantic color tokens.
+ * Every theme defines the SAME variables, so any `bg-*`/`text-*` class works in all themes.
+ * light/dark are the automatic variants used by "System"; forest/night/sand/ocean are
+ * registered as extraThemes in metro.config.js and selected with Uniwind.setTheme().
+ */
+
+@theme {
+  --font-sans: 'system-ui';
+  --font-serif: 'ui-serif';
+  --font-rounded: 'ui-rounded';
+  --font-mono: 'ui-monospace';
+}
+
+@layer theme {
+  :root {
+    /* System → light (Forest) */
+    @variant light {
+      --color-background: #f4f0e8;
+      --color-surface: #ffffff;
+      --color-surface-soft: #faf8f3;
+      --color-surface-muted: #e9f1ec;
+      --color-primary: #315f52;
+      --color-primary-strong: #264b41;
+      --color-on-primary: #ffffff;
+      --color-primary-soft: #e6f0eb;
+      --color-foreground: #263b38;
+      --color-foreground-secondary: #7c8981;
+      --color-foreground-muted: #9aa79f;
+      --color-border: #e8e4da;
+      --color-accent: #d9bca7;
+      --color-accent-soft: #f3e8dd;
+      --color-sage: #dcebe5;
+      --color-overlay: rgba(38, 59, 56, 0.42);
+      --color-success: #4e8a6b;
+      --color-warning: #c79055;
+      --color-danger: #b85c50;
+      --color-tab-bar: rgba(255, 255, 255, 0.96);
+    }
+
+    /* System → dark (Night) */
+    @variant dark {
+      --color-background: #172522;
+      --color-surface: #22332f;
+      --color-surface-soft: #283b36;
+      --color-surface-muted: #2e453d;
+      --color-primary: #a5c8b7;
+      --color-primary-strong: #c1dbcc;
+      --color-on-primary: #172522;
+      --color-primary-soft: #2c423b;
+      --color-foreground: #f0f3ef;
+      --color-foreground-secondary: #a0ada5;
+      --color-foreground-muted: #7f8f86;
+      --color-border: #354a42;
+      --color-accent: #c6a88e;
+      --color-accent-soft: #3a3a33;
+      --color-sage: #2e453d;
+      --color-overlay: rgba(8, 16, 14, 0.6);
+      --color-success: #8fc3a5;
+      --color-warning: #d9b183;
+      --color-danger: #de8b7f;
+      --color-tab-bar: rgba(34, 51, 47, 0.97);
+    }
+
+    /* Forest — warm cream, sage and deep forest green (the original light palette) */
+    @variant forest {
+      --color-background: #f4f0e8;
+      --color-surface: #ffffff;
+      --color-surface-soft: #faf8f3;
+      --color-surface-muted: #e9f1ec;
+      --color-primary: #315f52;
+      --color-primary-strong: #264b41;
+      --color-on-primary: #ffffff;
+      --color-primary-soft: #e6f0eb;
+      --color-foreground: #263b38;
+      --color-foreground-secondary: #7c8981;
+      --color-foreground-muted: #9aa79f;
+      --color-border: #e8e4da;
+      --color-accent: #d9bca7;
+      --color-accent-soft: #f3e8dd;
+      --color-sage: #dcebe5;
+      --color-overlay: rgba(38, 59, 56, 0.42);
+      --color-success: #4e8a6b;
+      --color-warning: #c79055;
+      --color-danger: #b85c50;
+      --color-tab-bar: rgba(255, 255, 255, 0.96);
+    }
+
+    /* Night — deep, restful dark green */
+    @variant night {
+      --color-background: #172522;
+      --color-surface: #22332f;
+      --color-surface-soft: #283b36;
+      --color-surface-muted: #2e453d;
+      --color-primary: #a5c8b7;
+      --color-primary-strong: #c1dbcc;
+      --color-on-primary: #172522;
+      --color-primary-soft: #2c423b;
+      --color-foreground: #f0f3ef;
+      --color-foreground-secondary: #a0ada5;
+      --color-foreground-muted: #7f8f86;
+      --color-border: #354a42;
+      --color-accent: #c6a88e;
+      --color-accent-soft: #3a3a33;
+      --color-sage: #2e453d;
+      --color-overlay: rgba(8, 16, 14, 0.6);
+      --color-success: #8fc3a5;
+      --color-warning: #d9b183;
+      --color-danger: #de8b7f;
+      --color-tab-bar: rgba(34, 51, 47, 0.97);
+    }
+
+    /* Sand — warm terracotta and soft linen */
+    @variant sand {
+      --color-background: #f7f0e6;
+      --color-surface: #fffcf7;
+      --color-surface-soft: #fbf4ea;
+      --color-surface-muted: #f0e3d3;
+      --color-primary: #9a6a4f;
+      --color-primary-strong: #7e543d;
+      --color-on-primary: #ffffff;
+      --color-primary-soft: #f2e1d1;
+      --color-foreground: #40342c;
+      --color-foreground-secondary: #8a7a6c;
+      --color-foreground-muted: #ada093;
+      --color-border: #ebdfce;
+      --color-accent: #c9a87c;
+      --color-accent-soft: #f7ead6;
+      --color-sage: #e6e0cf;
+      --color-overlay: rgba(64, 52, 44, 0.42);
+      --color-success: #6e8b62;
+      --color-warning: #c08b4a;
+      --color-danger: #b65d4e;
+      --color-tab-bar: rgba(255, 252, 247, 0.96);
+    }
+
+    /* Ocean — cool mist blue-green */
+    @variant ocean {
+      --color-background: #eaf2f1;
+      --color-surface: #f8fcfb;
+      --color-surface-soft: #f1f8f7;
+      --color-surface-muted: #dceae9;
+      --color-primary: #2f6f73;
+      --color-primary-strong: #22565a;
+      --color-on-primary: #ffffff;
+      --color-primary-soft: #dcedee;
+      --color-foreground: #203b3e;
+      --color-foreground-secondary: #6f8a8c;
+      --color-foreground-muted: #94a9a9;
+      --color-border: #d6e5e4;
+      --color-accent: #a9c6c1;
+      --color-accent-soft: #e4f0ed;
+      --color-sage: #d3e7e3;
+      --color-overlay: rgba(20, 40, 42, 0.42);
+      --color-success: #4c8b84;
+      --color-warning: #c39a61;
+      --color-danger: #b75f5f;
+      --color-tab-bar: rgba(248, 252, 251, 0.96);
+    }
+  }
+}
+
+/* Friendly sans + elegant serif for selected headings. */
+@utility type-display {
+  font-family: 'ui-serif';
+  font-size: 38px;
+  line-height: 46px;
+  font-weight: 400;
+  letter-spacing: -0.4px;
+}
+@utility type-heading {
+  font-family: 'ui-serif';
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 400;
+  letter-spacing: -0.2px;
+}
+@utility type-title {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+}
+@utility type-subtitle {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+@utility type-body {
+  font-size: 15px;
+  line-height: 23px;
+}
+@utility type-body-strong {
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 600;
+}
+@utility type-small {
+  font-size: 13px;
+  line-height: 19px;
+}
+@utility type-small-strong {
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 600;
+}
+@utility type-caption {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+}
+@utility type-number {
+  font-family: 'ui-serif';
+  font-size: 34px;
+  line-height: 40px;
+}

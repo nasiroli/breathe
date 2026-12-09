@@ -1,56 +1,75 @@
-# Welcome to your Expo app 👋
+# Breathe
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A calm, offline-first wellness app for breathing exercises, meditation, sleep sounds, mood check-ins, journaling and gentle progress insights. Built with Expo SDK 58, React Native, TypeScript and Expo Router.
 
-## Get started
+**Everything stays on your device.** There is no backend, no account, no authentication, no analytics, no remote APIs and no remote audio. All content and personal data live in a local SQLite database; audio files are bundled with the app.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # dev server
+npx expo run:ios        # iOS development build (needed for background audio / notifications)
+npx expo run:android
+npx tsc --noEmit        # typecheck
+npx expo lint           # lint
+npx expo-doctor         # dependency / config check
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Because the app uses native modules with config plugins (background audio, local notifications), a **development build** is recommended for full functionality: `eas build --profile development` or `npx expo run:ios`.
 
-### Other setup steps
+## Design system
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+`src/theme/tokens.ts` holds semantic color tokens for light and dark, plus spacing, radii, typography (friendly sans + native serif headings) and motion constants. `ThemeProvider` resolves `light` / `dark` / `system`, persists the choice through the settings repository, and configures the status bar and system background. Components never hard-code colors.
 
-## Learn more
+Artwork is drawn with `react-native-svg` (`src/components/illustrations/NatureArt.tsx`) — abstract rings, hills, waves, leaves, moon and sun — so no remote images are needed.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Architecture
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+src/
+  app/                 Expo Router routes (tab stacks + full-screen session routes)
+  components/           ui, cards, navigation, breathing, audio, charts, journal, illustrations
+  database/
+    migrations/         versioned schema (PRAGMA user_version), WAL, foreign keys, indexes
+    seeds/              idempotent built-in exercises, meditations and ambient tracks
+    repositories/       parameterized SQL, prepared statements, transactions
+  hooks/                useLocalData (focus-aware local loads), useSessionClock, reduced motion
+  services/
+    audio/              one shared AudioPlayer, background mode, sleep timer, voice guidance
+    sessions/           session persistence, daily aggregation, achievements
+    statistics/         local-only insights
+    notifications/      local scheduled reminders
+    data/               JSON export and full data reset
+  stores/               Zustand: settings, active session, audio status, last summary
+  theme/ types/ utils/ constants/
+```
 
-## Join the community
+### Database
 
-Join our community of developers creating universal apps.
+`src/database/index.ts` owns one `openDatabaseAsync()` promise, runs migrations and seeds before the root layout renders. `user_version` drives transactional migrations; existing rows are never dropped. Repositories use bound parameters, prepared statements for repeated inserts, and `withTransactionAsync` for multi-record operations (session + daily activity, favorite flag + favorites table). `expo-sqlite/kv-store` stores only the recoverable active-session snapshot.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Sessions and timing
+
+The active session lives in Zustand with timestamp fields (`startedAt`, `accumulatedMs`, `segmentStartedAt`). Elapsed time is always computed as `accumulated + (Date.now() - segmentStartedAt)`; intervals only refresh the UI, so backgrounding, suspension and slow frames do not cause drift. AppState changes pause the session and audio, and the snapshot is recoverable after an app restart (Home offers Resume / End). Breathing phases are derived from elapsed seconds and the pattern; the orb animates with `react-native-reanimated` on the UI thread. Reduced-motion preferences are respected.
+
+### Audio
+
+`src/services/audio/audioService.ts` creates exactly one `AudioPlayer`, configures background playback and interruption mode `doNotMix`, enables lock-screen controls, and owns volume, playback rate, seek and a timestamp-based sleep timer. Loops are short, bundled, original MP3s generated by `scripts/generate-audio.py` (see `src/assets/audio/README.md`).
+
+**Placeholder content:** guided meditation entries whose `is_placeholder` flag is set play a bundled ambient drone rather than narration; the UI labels this clearly. Silent meditation and configurable timers need no audio file.
+
+## Features
+
+- Onboarding (skippable) with interests, daily goal, optional reminders and theme choice.
+- Home: time-aware greeting, mood check-in, featured + recommended practices, quick actions, daily goal ring, quote, recently completed sessions and interrupted-session recovery.
+- Breathing: search, category filters, favorites, recommendations, custom patterns, six built-in exercises, detail screen with instructions and non-medical explanations, immersive session with animated orb, haptics/voice/ambience options, pause/resume/end, summary.
+- Meditation: nine categories, duration filters, favorites, detail with duration presets/custom timer, audio player (seek, speed, volume, sleep timer, lock-screen controls), silent timer.
+- Sleep: six ambient sounds, favorites, continuous background playback, volume, sleep timer, sleep breathing and sleep meditations.
+- Journal: mood check-in, searchable/filterable entries, gratitude and reflection prompts, optional session linking, view/edit/delete, history, on-device privacy notice.
+- Progress: local statistics, weekly / 30-day charts, streaks, favorite exercises, top meditation categories, mood history and milestones.
+- Settings: theme, daily goal, defaults, haptics, audio preferences, local reminders with custom days/times, JSON export, clear-all-data confirmation, privacy and about information.
+
+## Verification
+
+`npx tsc --noEmit`, `npx expo lint` and `npx expo-doctor` all pass. Session timing is timestamp-derived and can be checked by backgrounding and resuming an active session; audio is configured for background and lock-screen playback with the `expo-audio` config plugin. No network requests are made by the app.
