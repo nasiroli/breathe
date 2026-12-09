@@ -1,4 +1,5 @@
-import { Check, NotebookPen, Sparkles } from "lucide-react-native";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { CheckIcon as Check, NotebookPenIcon as NotebookPen, SparklesIcon as Sparkles } from "@hugeicons/core-free-icons";
 
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
@@ -13,12 +14,14 @@ type SessionSummaryProps = {
 	summary: FinishedSession | null;
 	onDone: () => void;
 	onJournal: () => void;
+	doneLabel?: string;
 };
 
 export function SessionSummary({
 	summary,
 	onDone,
 	onJournal,
+	doneLabel = "Back to today",
 }: SessionSummaryProps) {
 	const colors = useColors();
 	const seconds = summary?.elapsedSeconds ?? 0;
@@ -37,8 +40,8 @@ export function SessionSummary({
 	return (
 		<Screen scroll={false} padded={false}>
 			<View className="flex-1 items-center justify-center px-6 pb-10">
-				<View className="w-[82px] h-[82px] rounded-full bg-primary-soft items-center justify-center mb-8">
-					<Check size={34} color={colors.primary} strokeWidth={1.6} />
+				<View className="w-21 h-21 rounded-full bg-primary-soft items-center justify-center mb-8">
+					<HugeiconsIcon icon={Check} size={34} color={colors.primary} strokeWidth={1.6} />
 				</View>
 				<AppText variant="caption" tone="secondary" uppercase>
 					Session complete
@@ -50,7 +53,7 @@ export function SessionSummary({
 					variant="body"
 					tone="secondary"
 					align="center"
-					className="mt-2.5 max-w-[300px]"
+					className="mt-2.5 max-w-75"
 				>
 					{message}
 				</AppText>
@@ -89,7 +92,7 @@ export function SessionSummary({
 						radius="lg"
 						className="flex-row items-center gap-2 p-4 mt-3 self-stretch"
 					>
-						<Sparkles
+						<HugeiconsIcon icon={Sparkles}
 							size={20}
 							color={colors.primary}
 							strokeWidth={1.7}
@@ -106,7 +109,7 @@ export function SessionSummary({
 				) : null}
 
 				<View className="self-stretch gap-3 mt-8">
-					<Button label="Back to today" onPress={onDone} />
+					<Button label={doneLabel} onPress={onDone} />
 					<Button
 						label="Write in journal"
 						icon={NotebookPen}

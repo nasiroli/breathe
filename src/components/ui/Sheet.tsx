@@ -2,7 +2,7 @@ import { Modal, Pressable, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { IconButton } from "@/components/ui/IconButton";
-import { X } from "lucide-react-native";
+import { Cancel01Icon as X } from "@hugeicons/core-free-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type SheetProps = {
@@ -36,7 +36,7 @@ export function Sheet({
 					accessibilityLabel="Close sheet"
 				/>
 				<View
-					className="rounded-t-[32px] bg-background px-6 pt-5 max-h-[85%]"
+					className="rounded-t-4xl bg-background px-6 pt-5 max-h-5/6"
 					style={{ paddingBottom: insets.bottom + 32 }}
 				>
 					<View className="flex-row items-start justify-between gap-3 mb-5">

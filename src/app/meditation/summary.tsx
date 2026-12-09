@@ -10,6 +10,7 @@ export default function MeditationSummaryScreen() {
       summary={summary}
       onDone={() => router.replace('/(tabs)/meditate')}
       onJournal={() => router.push('/journal/create')}
+      doneLabel="Back to meditations"
     />
   );
 }

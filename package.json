@@ -5,12 +5,14 @@
   "dependencies": {
     "@backpackapp-io/react-native-toast": "^0.15.1",
     "@expo/ui": "~58.1.1",
+    "@hugeicons/core-free-icons": "^4.4.0",
+    "@hugeicons/react-native": "^1.0.17",
     "@lottiefiles/dotlottie-react": "^0.22.3",
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-query": "^5.108.7",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
-    "expo": "~58.1.2",
+    "expo": "58",
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
@@ -32,8 +34,8 @@
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-updates": "~58.0.23",
     "expo-web-browser": "~58.1.0",
-    "lucide-react-native": "^1.89.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -50,6 +52,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
@@ -61,7 +64,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "tabs:icons": "node scripts/generate-tab-icons.mjs"
   },
   "private": true
 }

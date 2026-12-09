@@ -1,49 +1,70 @@
 import {
-    deleteJournalEntry,
-    getJournalEntry,
-} from "@/database/repositories/journal";
-import type { JournalEntry, Session } from "@/types";
-import { router, useLocalSearchParams } from "expo-router";
-import { Link2, Pencil } from "lucide-react-native";
+    Link02Icon as Link2,
+    PenLineIcon as Pencil,
+} from "@hugeicons/core-free-icons";
+import { router, Stack, useLocalSearchParams, Link } from "expo-router";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 
-import { Header } from "@/components/navigation/Header";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { Screen } from "@/components/ui/Screen";
 import { MOODS } from "@/constants/app";
-import { getDatabase } from "@/database";
-import { getSession } from "@/database/repositories/sessions";
-import { useLocalData } from "@/hooks/useLocalData";
-import { useColors } from "@/theme";
+import { useDeleteJournalEntryMutation } from "@/data/mutations";
+import { useJournalEntryQuery } from "@/data/queries";
+import { useTheme } from "@/theme";
 import { cn } from "@/utils/cn";
 import { friendlyDate } from "@/utils/format";
-import { useState } from "react";
-import { View } from "react-native";
-
-type EntryData = { entry: JournalEntry | null; session: Session | null };
-const EMPTY: EntryData = { entry: null, session: null };
+import { toast } from "@backpackapp-io/react-native-toast";
+import { HugeiconsIcon } from "@hugeicons/react-native";
 
 export default function JournalEntryScreen() {
 	const params = useLocalSearchParams<"/journal/[entryId]">();
 	const id = Number(params.entryId);
-	const colors = useColors();
-	const { data } = useLocalData<EntryData>(async () => {
-		const db = await getDatabase();
-		const entry = await getJournalEntry(db, id);
-		const session = entry?.session_id
-			? await getSession(db, entry.session_id)
-			: null;
-		return { entry, session };
-	}, EMPTY);
+	const { colors, isDark } = useTheme();
+	const { data, isPending } = useJournalEntryQuery(id);
+	const deleteEntry = useDeleteJournalEntryMutation();
 	const [confirmDelete, setConfirmDelete] = useState(false);
+	const headerInk = isDark ? colors.background : colors.primaryStrong;
+	const entryId = data?.entry?.id;
+	const headerRight = () =>
+		entryId ? (
+			<Link
+				href={{
+					pathname: "/journal/create",
+					params: { entryId: String(entryId) },
+				}}
+				asChild>
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel="Edit entry"
+					className="active:opacity-60 py-1">
+					<AppText variant="bodyStrong" style={{ color: headerInk }}>
+						Edit
+					</AppText>
+				</Pressable>
+			</Link>
+		) : null;
 
-	if (!data.entry) {
+	if (isPending) {
 		return (
 			<>
-				<Header title="Entry" />
+				<Stack.Screen options={{ headerRight }} />
+				<Screen safeTop={false}>
+					<LoadingState message="Opening your entry…" />
+				</Screen>
+			</>
+		);
+	}
+
+	if (!data?.entry) {
+		return (
+			<>
+				<Stack.Screen options={{ headerRight }} />
 				<EmptyState
 					icon={Pencil}
 					title="Entry not found"
@@ -59,40 +80,23 @@ export default function JournalEntryScreen() {
 	const mood = MOODS.find(m => m.key === entry.mood);
 
 	const remove = async () => {
-		await deleteJournalEntry(await getDatabase(), entry.id);
+		toast.promise(deleteEntry.mutateAsync(entry.id), {
+			loading: "Deleting your entry…",
+			success: "Entry deleted",
+			error: "Could not delete this entry",
+		});
 		setConfirmDelete(false);
 		router.back();
 	};
 
 	return (
 		<>
-			<Header
-				title="Entry"
-				right={
-					<Button
-						label="Edit"
-						variant="ghost"
-						size="md"
-						fullWidth={false}
-						onPress={() =>
-							router.push({
-								pathname: "/journal/create",
-								params: { entryId: String(entry.id) },
-							})
-						}
-						className="px-0"
-					/>
-				}
-			/>
+			<Stack.Screen options={{ headerRight }} />
 			<Screen safeTop={false} bottomInset={24}>
 				<AppText variant="caption" tone="secondary" uppercase>
 					{friendlyDate(entry.created_at)}
 				</AppText>
-				<AppText
-					variant="display"
-					className=""
-					style={{ marginTop: 6 }}
-				>
+				<AppText variant="display" className="mt-1.5">
 					{entry.title || "A note to myself"}
 				</AppText>
 
@@ -103,7 +107,7 @@ export default function JournalEntryScreen() {
 							"bg-primary-soft rounded-3xl p-4 mt-6",
 						)}
 					>
-						<AppText className="text-[24px]">{mood.emoji}</AppText>
+						<AppText className="text-2xl">{mood.emoji}</AppText>
 						<AppText variant="bodyStrong">
 							Feeling {mood.label.toLowerCase()}
 						</AppText>
@@ -113,7 +117,7 @@ export default function JournalEntryScreen() {
 				{entry.content ? (
 					<AppText
 						variant="body"
-						className="mt-6 leading-[25px]"
+						className="mt-6 leading-relaxed"
 						style={{ color: colors.text }}
 					>
 						{entry.content}
@@ -148,7 +152,8 @@ export default function JournalEntryScreen() {
 
 				{data.session ? (
 					<View className={cn("flex-row items-center", "gap-2 mt-6")}>
-						<Link2
+						<HugeiconsIcon
+							icon={Link2}
 							size={17}
 							color={colors.textMuted}
 							strokeWidth={1.7}

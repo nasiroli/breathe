@@ -1,5 +1,6 @@
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { View } from 'react-native';
-import { Volume2, VolumeX, Minus, Plus } from 'lucide-react-native';
+import { VolumeHighIcon as Volume2, VolumeOffIcon as VolumeX, MinusIcon as Minus, PlusIcon as Plus } from "@hugeicons/core-free-icons";
 
 import { AppText } from '@/components/ui/AppText';
 import { IconButton } from '@/components/ui/IconButton';
@@ -14,7 +15,7 @@ export function VolumeControl() {
   return (
     <View className="self-stretch gap-4">
       <View className="flex-row items-center gap-2">
-        {volume === 0 ? <VolumeX size={18} color={colors.primary} strokeWidth={1.7} /> : <Volume2 size={18} color={colors.primary} strokeWidth={1.7} />}
+        {volume === 0 ? <HugeiconsIcon icon={VolumeX} size={18} color={colors.primary} strokeWidth={1.7} /> : <HugeiconsIcon icon={Volume2} size={18} color={colors.primary} strokeWidth={1.7} />}
         <AppText variant="bodyStrong">Volume</AppText>
         <AppText variant="small" tone="secondary" className="ml-auto">{`${Math.round(volume * 100)}%`}</AppText>
       </View>

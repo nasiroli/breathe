@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react-native";
+import { MinusIcon as Minus, PlusIcon as Plus } from "@hugeicons/core-free-icons";
 
 import { AppText } from "@/components/ui/AppText";
 import { IconButton } from "@/components/ui/IconButton";
@@ -40,7 +40,7 @@ export function Stepper({
 				/>
 				<AppText
 					variant="subtitle"
-					className="min-w-[52px] text-center"
+					className="min-w-13 text-center"
 				>{`${value}${suffix}`}</AppText>
 				<IconButton
 					icon={Plus}

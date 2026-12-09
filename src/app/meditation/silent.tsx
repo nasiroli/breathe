@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {AppState,  View} from 'react-native';
-import { Pause, Play, Timer, X } from 'lucide-react-native';
+import { PauseIcon as Pause, PlayIcon as Play, Timer01Icon as Timer, Cancel01Icon as X } from "@hugeicons/core-free-icons";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NatureArt } from '@/components/illustrations/NatureArt';
@@ -161,7 +161,7 @@ export default function SilentMeditationScreen() {
       </View>
 
       <View className="flex-1 items-center justify-center">
-        <View className={cn("overflow-hidden opacity-90", "rounded-[80px] bg-primary-soft")} style={{ width: 160, height: 160 }}>
+        <View className={cn("overflow-hidden opacity-90", "rounded-full bg-primary-soft")} style={{ width: 160, height: 160 }}>
           <NatureArt variant="rings" idSuffix="silent" />
         </View>
         <View className={cn("items-center", "mt-8")}>

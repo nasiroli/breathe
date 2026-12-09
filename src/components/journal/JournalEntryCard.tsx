@@ -28,7 +28,7 @@ export function JournalEntryCard({
 					className="w-10 h-10 rounded-full items-center justify-center"
 					style={{ backgroundColor: mood?.color ?? undefined }}
 				>
-					<AppText className="text-[17px]">
+					<AppText className="text-lg">
 						{mood?.emoji ?? "✎"}
 					</AppText>
 				</View>

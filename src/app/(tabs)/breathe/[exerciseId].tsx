@@ -1,44 +1,39 @@
+import { useHideTabBar } from "@/components/navigation/TabBarContext";
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { NatureArt, artVariant } from "@/components/illustrations/NatureArt";
-import {
-    deleteCustomExercise,
-    getExercise,
-    toggleFavorite,
-} from "@/database/repositories/content";
-import { router, useLocalSearchParams } from "expo-router";
-import { Heart, Play } from "lucide-react-native";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { HeartIcon as Heart, PlayIcon as Play } from "@hugeicons/core-free-icons";
 
 import { PatternVisual } from "@/components/breathing/PatternVisual";
-import { Header } from "@/components/navigation/Header";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconButton } from "@/components/ui/IconButton";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { Screen } from "@/components/ui/Screen";
 import { SettingRow } from "@/components/ui/SettingRow";
 import { BREATHING_DURATIONS } from "@/constants/app";
-import { getDatabase } from "@/database";
-import { useLocalData } from "@/hooks/useLocalData";
+import { useDeleteExerciseMutation, useToggleFavoriteMutation } from "@/data/mutations";
+import { useExerciseQuery } from "@/data/queries";
 import { useAppStore } from "@/stores/appStore";
 import { useSessionStore } from "@/stores/sessionStore";
-import { useColors } from "@/theme";
-import type { BreathingExercise } from "@/types";
+import { useTheme } from "@/theme";
 import { parsePattern } from "@/utils/breathing";
 import { cn } from "@/utils/cn";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 export default function ExerciseDetailScreen() {
+	useHideTabBar();
 	const params = useLocalSearchParams<"/(tabs)/breathe/[exerciseId]">();
 	const id = Number(params.exerciseId);
-	const colors = useColors();
+	const { colors, isDark } = useTheme();
 	const settings = useAppStore(s => s.settings);
-	const { data: exercise, refresh } = useLocalData<BreathingExercise | null>(
-		() => getDatabase().then(db => getExercise(db, id)),
-		null,
-	);
+	const { data: exercise, isPending } = useExerciseQuery(id);
+	const toggleFavorite = useToggleFavoriteMutation();
+	const deleteExercise = useDeleteExerciseMutation();
 	const [duration, setDuration] = useState(
 		() => settings.defaultBreathingDuration,
 	);
@@ -46,11 +41,48 @@ export default function ExerciseDetailScreen() {
 	const [voice, setVoice] = useState(() => settings.voiceInstructions);
 	const [ambience, setAmbience] = useState(() => settings.ambience);
 	const [confirmDelete, setConfirmDelete] = useState(false);
+	const headerInk = isDark ? colors.background : colors.primaryStrong;
+	const headerRight = () =>
+		exercise ? (
+			<Pressable
+				accessibilityRole="button"
+				accessibilityLabel={
+					exercise.is_favorite
+						? "Remove from favorites"
+						: "Add to favorites"
+				}
+				onPress={() =>
+					toggleFavorite.mutate({
+						itemType: "exercise",
+						itemId: exercise.id,
+					})
+				}
+				className="p-1.5 active:opacity-70">
+				<HugeiconsIcon
+					icon={Heart}
+					size={20}
+					color={headerInk}
+					strokeWidth={2}
+					fill={exercise.is_favorite ? headerInk : "none"}
+				/>
+			</Pressable>
+		) : null;
+
+	if (isPending) {
+		return (
+			<>
+				<Stack.Screen options={{ headerRight }} />
+				<Screen safeTop={false}>
+					<LoadingState message="Opening this practice…" />
+				</Screen>
+			</>
+		);
+	}
 
 	if (!exercise) {
 		return (
 			<>
-				<Header title="Exercise" />
+				<Stack.Screen options={{ headerRight }} />
 				<EmptyState
 					icon={Heart}
 					title="Exercise not found"
@@ -80,35 +112,18 @@ export default function ExerciseDetailScreen() {
 		router.push("/breathing/session");
 	};
 
-	const toggle = async () => {
-		await toggleFavorite(await getDatabase(), "exercise", exercise.id);
-		await refresh();
-	};
-
-	const remove = async () => {
-		await deleteCustomExercise(await getDatabase(), exercise.id);
-		setConfirmDelete(false);
-		router.back();
+	const remove = () => {
+		deleteExercise.mutate(exercise.id, {
+			onSuccess: () => {
+				setConfirmDelete(false);
+				router.back();
+			},
+		});
 	};
 
 	return (
 		<>
-			<Header
-				right={
-					<IconButton
-						icon={Heart}
-						label={
-							exercise.is_favorite
-								? "Remove from favorites"
-								: "Add to favorites"
-						}
-						iconFill={
-							exercise.is_favorite ? colors.primary : undefined
-						}
-						onPress={toggle}
-					/>
-				}
-			/>
+			<Stack.Screen options={{ headerRight }} />
 			<Screen bottomInset={24} safeTop={false}>
 				<View
 					className={cn(
@@ -130,16 +145,14 @@ export default function ExerciseDetailScreen() {
 				>{`${exercise.category} · ${exercise.difficulty}`}</AppText>
 				<AppText
 					variant="display"
-					className=""
-					style={{ marginTop: 6 }}
+					className="mt-1.5"
 				>
 					{exercise.name}
 				</AppText>
 				<AppText
 					variant="body"
 					tone="secondary"
-					className=""
-					style={{ marginTop: 10 }}
+					className="mt-2.5"
 				>
 					{exercise.description}
 				</AppText>

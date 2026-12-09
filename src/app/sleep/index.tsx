@@ -1,12 +1,7 @@
-import type { AudioTrack, BreathingExercise, Meditation } from "@/types";
-import { Heart, Moon, Pause, Play, Wind } from "lucide-react-native";
-import { ScrollView, View } from "react-native";
-import {
-	listExercises,
-	listMeditations,
-	listTracks,
-	toggleFavorite,
-} from "@/database/repositories/content";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { HeartIcon as Heart, Moon01Icon as Moon, PauseIcon as Pause, PlayIcon as Play, WindIcon as Wind } from "@hugeicons/core-free-icons";
+import { View } from "react-native";
+import type { AudioTrack } from "@/types";
 import { pauseAudio, resumeAudio } from "@/services/audio/audioService";
 import { useEffect, useMemo, useState } from "react";
 
@@ -16,43 +11,26 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ExerciseCard } from "@/components/cards/ExerciseCard";
-import { Header } from "@/components/navigation/Header";
 import { MeditationCard } from "@/components/cards/MeditationCard";
 import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SoundCard } from "@/components/cards/SoundCard";
 import { cn } from "@/utils/cn";
-import { getDatabase } from "@/database";
 import { router } from "expo-router";
 import { useAudioStore } from "@/stores/audioStore";
-import { useLocalData } from "@/hooks/useLocalData";
 import { useSessionStore } from "@/stores/sessionStore";
-import { useTheme } from "@/theme";
+import { useColors } from "@/theme";
+import { useToggleFavoriteMutation } from "@/data/mutations";
+import { useSleepQuery } from "@/data/queries";
+import { useRefreshOnFocus } from "@/data/useRefreshOnFocus";
 
-type SleepData = {
-	tracks: AudioTrack[];
-	exercises: BreathingExercise[];
-	meditations: Meditation[];
-};
-const EMPTY: SleepData = { tracks: [], exercises: [], meditations: [] };
-
-async function loadSleep(): Promise<SleepData> {
-	const db = await getDatabase();
-	const [tracks, exercises, meditations] = await Promise.all([
-		listTracks(db),
-		listExercises(db),
-		listMeditations(db),
-	]);
-	return {
-		tracks,
-		exercises: exercises.filter(e => e.category === "Sleep"),
-		meditations: meditations.filter(m => m.category === "Sleep Meditation"),
-	};
-}
+const EMPTY = { tracks: [], exercises: [], meditations: [] };
 
 export default function SleepScreen() {
-	const { colors } = useTheme();
-	const { data, refresh } = useLocalData(loadSleep, EMPTY);
+	const colors = useColors();
+	const { data = EMPTY } = useSleepQuery();
+	useRefreshOnFocus();
+	const toggleFavorite = useToggleFavoriteMutation();
 	const [category, setCategory] = useState<string>("All");
 	const [favoritesOnly, setFavoritesOnly] = useState(false);
 	const playing = useAudioStore(s => s.playing);
@@ -71,9 +49,8 @@ export default function SleepScreen() {
 		[data.tracks, category, favoritesOnly],
 	);
 
-	const toggleTrackFavorite = async (id: number) => {
-		await toggleFavorite(await getDatabase(), "track", id);
-		await refresh();
+	const toggleTrackFavorite = (id: number) => {
+		toggleFavorite.mutate({ itemType: "track", itemId: id });
 	};
 
 	const startSound = (track: AudioTrack) => {
@@ -112,7 +89,6 @@ export default function SleepScreen() {
 
 	return (
 		<>
-			<Header title="Sleep & relaxation" />
 			<Screen safeTop={false} bottomInset={24}>
 				<AppText variant="caption" tone="secondary" uppercase>
 					Wind down
@@ -162,17 +138,17 @@ export default function SleepScreen() {
 							}
 							className={cn(
 								"w-11 h-11 items-center justify-center",
-								"rounded-[22px]",
+								"rounded-3xl",
 							)}
 						>
 							{playing ? (
-								<Pause
+								<HugeiconsIcon icon={Pause}
 									size={18}
 									color={colors.primary}
 									fill={colors.primary}
 								/>
 							) : (
-								<Play
+								<HugeiconsIcon icon={Play}
 									size={18}
 									color={colors.primary}
 									fill={colors.primary}
@@ -186,11 +162,7 @@ export default function SleepScreen() {
 					title="Ambient sounds"
 					subtitle="Choose one and let it play"
 				/>
-				<ScrollView
-					horizontal
-					showsHorizontalScrollIndicator={false}
-					contentContainerClassName="pr-2 gap-2"
-				>
+				<View className="flex-row flex-wrap gap-2">
 					<Chip
 						label="All"
 						selected={category === "All"}
@@ -209,17 +181,17 @@ export default function SleepScreen() {
 							onPress={() => setCategory(item)}
 						/>
 					))}
-				</ScrollView>
+				</View>
 
 				<View
 					className={cn(
 						"flex-row flex-wrap justify-between",
-						"mt-4 gap-4",
+						"mt-3 -mx-1.5",
 					)}
 				>
 					{visible.map(track => (
+						<View key={track.id} className="w-1/2 p-1.5">
 						<SoundCard
-							key={track.id}
 							track={track}
 							playing={playing && audioKey === track.asset_path}
 							onPress={() => startSound(track)}
@@ -227,6 +199,7 @@ export default function SleepScreen() {
 								toggleTrackFavorite(track.id)
 							}
 						/>
+						</View>
 					))}
 				</View>
 				{visible.length === 0 ? (
@@ -240,10 +213,9 @@ export default function SleepScreen() {
 				<Card
 					tone="soft"
 					radius="lg"
-					className="p-6 gap-2"
-					style={{ marginTop: 10 }}
+					className="p-6 gap-2 mt-2.5"
 				>
-					<Moon size={20} color={colors.primary} strokeWidth={1.7} />
+					<HugeiconsIcon icon={Moon} size={20} color={colors.primary} strokeWidth={1.7} />
 					<AppText variant="bodyStrong">
 						Play through the night
 					</AppText>
@@ -272,14 +244,12 @@ export default function SleepScreen() {
 										},
 									})
 								}
-								onToggleFavorite={async () => {
-									await toggleFavorite(
-										await getDatabase(),
-										"exercise",
-										exercise.id,
-									);
-									await refresh();
-								}}
+								onToggleFavorite={() =>
+									toggleFavorite.mutate({
+										itemType: "exercise",
+										itemId: exercise.id,
+									})
+								}
 							/>
 						))}
 					</>
@@ -301,14 +271,12 @@ export default function SleepScreen() {
 										},
 									})
 								}
-								onToggleFavorite={async () => {
-									await toggleFavorite(
-										await getDatabase(),
-										"meditation",
-										meditation.id,
-									);
-									await refresh();
-								}}
+								onToggleFavorite={() =>
+									toggleFavorite.mutate({
+										itemType: "meditation",
+										itemId: meditation.id,
+									})
+								}
 							/>
 						))}
 					</>
@@ -318,7 +286,7 @@ export default function SleepScreen() {
 					className={cn("mt-7", "bg-primary-soft rounded-3xl p-6")}
 					style={{ gap: 6 }}
 				>
-					<Wind size={20} color={colors.primary} strokeWidth={1.7} />
+					<HugeiconsIcon icon={Wind} size={20} color={colors.primary} strokeWidth={1.7} />
 					<AppText variant="bodyStrong">No rush, no pressure</AppText>
 					<AppText variant="small" tone="secondary">
 						If sleep does not come, resting quietly still counts.

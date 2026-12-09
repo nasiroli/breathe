@@ -1,5 +1,5 @@
 import { NatureArt, artVariant } from '@/components/illustrations/NatureArt';
-import { Pause, Play, SkipBack, SkipForward, Timer, X } from 'lucide-react-native';
+import { PauseIcon as Pause, PlayIcon as Play, SkipBackIcon as SkipBack, SkipForwardIcon as SkipForward, Timer01Icon as Timer, Cancel01Icon as X } from "@hugeicons/core-free-icons";
 import { pauseAudio, playTrack, resumeAudio, seekBy, setPlaybackRate, stopAudio } from '@/services/audio/audioService';
 import { useCallback, useEffect, useRef, useState } from 'react';
 

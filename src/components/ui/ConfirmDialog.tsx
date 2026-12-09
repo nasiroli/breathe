@@ -40,7 +40,7 @@ export function ConfirmDialog({
 					onPress={onCancel}
 					accessibilityLabel="Dismiss dialog"
 				/>
-				<View className="w-full max-w-[380px] gap-2 rounded-4xl bg-surface p-6">
+				<View className="w-full max-w-95 gap-2 rounded-4xl bg-surface p-6">
 					<AppText variant="title" accessibilityRole="header">
 						{title}
 					</AppText>

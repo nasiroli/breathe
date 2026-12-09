@@ -1,13 +1,12 @@
 import { NatureArt, artVariant } from "@/components/illustrations/NatureArt";
-import { getTrack, toggleFavorite } from "@/database/repositories/content";
 import {
     pauseAudio,
     playTrack,
     resumeAudio,
     stopAudio,
 } from "@/services/audio/audioService";
-import type { AudioTrack, SessionStatus } from "@/types";
-import { Heart, Moon, Pause, Play, Timer, X } from "lucide-react-native";
+import type { SessionStatus } from "@/types";
+import { HeartIcon as Heart, Moon01Icon as Moon, PauseIcon as Pause, PlayIcon as Play, Timer01Icon as Timer, Cancel01Icon as X } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { SleepTimerSheet } from "@/components/audio/SleepTimerSheet";
@@ -18,8 +17,8 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { IconButton } from "@/components/ui/IconButton";
 import { Screen } from "@/components/ui/Screen";
-import { getDatabase } from "@/database";
-import { useLocalData } from "@/hooks/useLocalData";
+import { useToggleFavoriteMutation } from "@/data/mutations";
+import { useTrackQuery } from "@/data/queries";
 import { useSessionClock } from "@/hooks/useSessionClock";
 import { finishSession } from "@/services/sessions/sessionService";
 import { useAudioStore } from "@/stores/audioStore";
@@ -30,7 +29,7 @@ import { cn } from "@/utils/cn";
 import { formatClock } from "@/utils/format";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function SleepPlayerScreen() {
@@ -43,21 +42,16 @@ export default function SleepPlayerScreen() {
 	const timerEndsAt = useAudioStore(s => s.sleepTimerEndsAt);
 	const elapsedMs = useSessionClock(active, 1000);
 	const [timerVisible, setTimerVisible] = useState(false);
+	const [nowMs, setNowMs] = useState(() => Date.now());
 	const [busy, setBusy] = useState(false);
 	const finishing = useRef(false);
 	const hadActive = useRef(false);
 	const startedRef = useRef(0);
 	const sessionKey = active?.startedAt ?? 0;
 	const isSleep = !!active && active.kind === "sleep";
-	const { data: track, refresh } = useLocalData<AudioTrack | null>(
-		() =>
-			active?.referenceId && active.options.audioAsset
-				? getDatabase().then(db =>
-						getTrack(db, active.options.audioAsset as string),
-					)
-				: Promise.resolve(null),
-		null,
-	);
+	const trackSlug = active?.options.audioAsset ?? null;
+	const { data: track } = useTrackQuery(trackSlug);
+	const toggleFavorite = useToggleFavoriteMutation();
 
 	const finish = useCallback(async (status: SessionStatus) => {
 		if (finishing.current) return;
@@ -101,6 +95,12 @@ export default function SleepPlayerScreen() {
 			router.replace("/sleep/summary");
 	}, [active]);
 
+	useEffect(() => {
+		if (!timerEndsAt) return;
+		const id = setInterval(() => setNowMs(Date.now()), 1000);
+		return () => clearInterval(id);
+	}, [timerEndsAt]);
+
 	const toggle = () => {
 		if (!active) return;
 		if (playing) {
@@ -120,8 +120,7 @@ export default function SleepPlayerScreen() {
 
 	const toggleFavoriteSound = async () => {
 		if (!active?.referenceId) return;
-		await toggleFavorite(await getDatabase(), "track", active.referenceId);
-		await refresh();
+		toggleFavorite.mutate({ itemType: "track", itemId: active.referenceId });
 	};
 
 	if (!isSleep || !active) {
@@ -180,20 +179,23 @@ export default function SleepPlayerScreen() {
 				/>
 			</View>
 
-			<View className={cn("flex-1 justify-center", "px-8")}>
+			<ScrollView
+				className="flex-1"
+				contentContainerClassName={cn("grow justify-center", "px-8 py-1")}
+				showsVerticalScrollIndicator={false}
+			>
 				<View
 					className={cn(
-						"overflow-hidden",
-						"bg-primary-soft rounded-4xl w-100/100",
+						"self-center overflow-hidden aspect-square w-3/4",
+						"bg-primary-soft rounded-4xl",
 					)}
-					style={{ aspectRatio: 1, maxHeight: 300 }}
 				>
 					<NatureArt
 						variant={artVariant(track?.artwork ?? "moon")}
 						idSuffix="sleep-player"
 					/>
 				</View>
-				<View className={cn("items-center", "mt-8")}>
+				<View className={cn("items-center", "mt-6")}>
 					<AppText variant="heading" align="center">
 						{active.title}
 					</AppText>
@@ -201,8 +203,7 @@ export default function SleepPlayerScreen() {
 						variant="small"
 						tone="secondary"
 						align="center"
-						className=""
-						style={{ marginTop: 6 }}
+						className="mt-1.5"
 					>
 						{playing
 							? "Playing gently until your timer ends"
@@ -214,10 +215,12 @@ export default function SleepPlayerScreen() {
 						uppercase
 						className="mt-2"
 					>
-						{formatClock(elapsedMs / 1000)} playing
+						{timerEndsAt
+							? `Fades out in ${formatClock(Math.max(0, (timerEndsAt - nowMs) / 1000))}`
+							: `${formatClock(elapsedMs / 1000)} playing`}
 					</AppText>
 				</View>
-			</View>
+			</ScrollView>
 
 			<View
 				className={cn("items-stretch", "px-8")}

@@ -1,30 +1,23 @@
 import { ACHIEVEMENTS, MILESTONE_MESSAGES } from "@/constants/app";
-import {
-    Activity,
-    Award,
-    CalendarDays,
-    Flame,
-    Heart,
-    Sparkles,
-    Wind,
-} from "lucide-react-native";
+import { Activity01Icon as Activity, Award01Icon as Award, Calendar01Icon as CalendarDays, FlameIcon as Flame, HeartIcon as Heart, SparklesIcon as Sparkles, WindIcon as Wind } from "@hugeicons/core-free-icons";
 
-import { BarChart } from "@/components/charts/BarChart";
-import { MoodHistory } from "@/components/charts/MoodHistory";
 import { AppText } from "@/components/ui/AppText";
+import { BarChart } from "@/components/charts/BarChart";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { MoodHistory } from "@/components/charts/MoodHistory";
 import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { useLocalData } from "@/hooks/useLocalData";
-import { getStatistics } from "@/services/statistics/statisticsService";
-import { useColors } from "@/theme";
 import type { Statistics } from "@/types";
+import { View } from "react-native";
 import { cn } from "@/utils/cn";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { useColors } from "@/theme";
+import { useRefreshOnFocus } from "@/data/useRefreshOnFocus";
+import { useStatisticsQuery } from "@/data/queries";
 
 const EMPTY: Statistics = {
 	totalBreathing: 0,
@@ -43,29 +36,26 @@ const EMPTY: Statistics = {
 
 export default function ProgressScreen() {
 	const colors = useColors();
-	const { data, loading, error, refresh } = useLocalData(
-		getStatistics,
-		EMPTY,
-	);
+	const { data = EMPTY, isLoading, error, refetch } = useStatisticsQuery();
+	useRefreshOnFocus();
 	const hasSessions =
 		data.totalBreathing + data.totalMeditation + data.totalSleep > 0;
 	const unlocked = new Set(data.achievements.map(a => a.achievement_key));
 
 	return (
-		<Screen bottomInset={24}>
+		<Screen bottomInset={24} safeTop={false}>
 			<AppText variant="caption" tone="secondary" uppercase>
 				Your journey, gently measured
 			</AppText>
-			<AppText variant="display">Progress</AppText>
 			<AppText variant="body" tone="secondary" className="mt-2">
 				A quiet look at the care you have given yourself.
 			</AppText>
 
 			{error ? (
-				<ErrorState message={error} onRetry={() => void refresh()} />
+				<ErrorState message={error?.message ?? "Could not load your progress."} onRetry={() => void refetch()} />
 			) : null}
 
-			{!hasSessions && !loading ? (
+			{!hasSessions && !isLoading ? (
 				<EmptyState
 					icon={Sparkles}
 					title="Your story starts here"
@@ -109,7 +99,7 @@ export default function ProgressScreen() {
 				className={cn("flex-row items-center", "p-6 mt-4")}
 				style={{ gap: 14 }}
 			>
-				<Award size={22} color={colors.primary} strokeWidth={1.7} />
+				<HugeiconsIcon icon={Award} size={22} color={colors.primary} strokeWidth={1.7} />
 				<View className="flex-1 shrink">
 					<AppText variant="bodyStrong">
 						Longest streak: {data.longestStreak}{" "}
@@ -187,8 +177,7 @@ export default function ProgressScreen() {
 								<AppText
 									variant="caption"
 									tone="muted"
-									className=""
-									style={{ width: 22 }}
+									className="w-5.5"
 								>
 									{String(index + 1).padStart(2, "0")}
 								</AppText>
@@ -221,7 +210,7 @@ export default function ProgressScreen() {
 								className={cn("flex-row items-center", "py-2")}
 								style={{ gap: 10 }}
 							>
-								<Heart
+								<HugeiconsIcon icon={Heart}
 									size={15}
 									color={colors.primary}
 									strokeWidth={1.7}
@@ -290,13 +279,13 @@ export default function ProgressScreen() {
 								}}
 							>
 								{done ? (
-									<Award
+									<HugeiconsIcon icon={Award}
 										size={17}
 										color={colors.primary}
 										strokeWidth={1.7}
 									/>
 								) : (
-									<Sparkles
+									<HugeiconsIcon icon={Sparkles}
 										size={17}
 										color={colors.textMuted}
 										strokeWidth={1.7}
@@ -344,7 +333,7 @@ function StatCard({
 			className="bg-surface rounded-3xl p-6"
 			style={{ gap: 6, width: "47%" }}
 		>
-			<Icon size={19} color={colors.primary} strokeWidth={1.7} />
+			<HugeiconsIcon icon={Icon} size={19} color={colors.primary} strokeWidth={1.7} />
 			<AppText variant="number" className="mt-1">
 				{value}
 			</AppText>

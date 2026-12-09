@@ -1,44 +1,73 @@
+import { useHideTabBar } from "@/components/navigation/TabBarContext";
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { NatureArt, artVariant } from "@/components/illustrations/NatureArt";
-import { getMeditation, toggleFavorite } from "@/database/repositories/content";
-import { router, useLocalSearchParams } from "expo-router";
-import { Heart, Info, Play, Timer } from "lucide-react-native";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { HeartIcon as Heart, InfoIcon as Info, PlayIcon as Play, Timer01Icon as Timer } from "@hugeicons/core-free-icons";
 
-import { Header } from "@/components/navigation/Header";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { IconButton } from "@/components/ui/IconButton";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { Screen } from "@/components/ui/Screen";
 import { Stepper } from "@/components/ui/Stepper";
 import { MEDITATION_DURATIONS } from "@/constants/app";
-import { getDatabase } from "@/database";
-import { useLocalData } from "@/hooks/useLocalData";
+import { useToggleFavoriteMutation } from "@/data/mutations";
+import { useMeditationQuery } from "@/data/queries";
 import { useAppStore } from "@/stores/appStore";
 import { useSessionStore } from "@/stores/sessionStore";
-import { useColors } from "@/theme";
-import type { Meditation } from "@/types";
+import { useTheme } from "@/theme";
 import { cn } from "@/utils/cn";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 export default function MeditationDetailScreen() {
+	useHideTabBar();
 	const params = useLocalSearchParams<"/(tabs)/meditate/[meditationId]">();
 	const id = Number(params.meditationId);
-	const colors = useColors();
+	const { colors, isDark } = useTheme();
 	const settings = useAppStore(s => s.settings);
-	const { data: meditation, refresh } = useLocalData<Meditation | null>(
-		() => getDatabase().then(db => getMeditation(db, id)),
-		null,
-	);
+	const { data: meditation, isPending } = useMeditationQuery(id);
+	const toggleFavorite = useToggleFavoriteMutation();
 	const [duration, setDuration] = useState<number | null>(null);
 	const [custom, setCustom] = useState(false);
+	const headerInk = isDark ? colors.background : colors.primaryStrong;
+	const headerRight = () =>
+		meditation ? (
+			<Pressable
+				accessibilityRole="button"
+				accessibilityLabel={
+					meditation.is_favorite
+						? "Remove from favorites"
+						: "Add to favorites"
+				}
+				onPress={() =>
+					toggleFavorite.mutate({
+						itemType: "meditation",
+						itemId: meditation.id,
+					})
+				}
+				className="p-1.5 active:opacity-70">
+				<HugeiconsIcon icon={Heart} size={20} color={headerInk} strokeWidth={2} fill={meditation.is_favorite ? headerInk : "none"} />
+			</Pressable>
+		) : null;
+
+	if (isPending) {
+		return (
+			<>
+				<Stack.Screen options={{ headerRight }} />
+				<Screen safeTop={false}>
+					<LoadingState message="Opening this practice…" />
+				</Screen>
+			</>
+		);
+	}
 
 	if (!meditation) {
 		return (
 			<>
-				<Header title="Meditation" />
+				<Stack.Screen options={{ headerRight }} />
 				<EmptyState
 					icon={Timer}
 					title="Practice not found"
@@ -76,29 +105,9 @@ export default function MeditationDetailScreen() {
 		router.push(isSilent ? "/meditation/silent" : "/meditation/player");
 	};
 
-	const toggle = async () => {
-		await toggleFavorite(await getDatabase(), "meditation", meditation.id);
-		await refresh();
-	};
-
 	return (
 		<>
-			<Header
-				right={
-					<IconButton
-						icon={Heart}
-						label={
-							meditation.is_favorite
-								? "Remove from favorites"
-								: "Add to favorites"
-						}
-						iconFill={
-							meditation.is_favorite ? colors.primary : undefined
-						}
-						onPress={toggle}
-					/>
-				}
-			/>
+			<Stack.Screen options={{ headerRight }} />
 			<Screen safeTop={false} bottomInset={24}>
 				<View
 					className={cn(
@@ -122,16 +131,14 @@ export default function MeditationDetailScreen() {
 				</AppText>
 				<AppText
 					variant="display"
-					className=""
-					style={{ marginTop: 6 }}
+					className="mt-1.5"
 				>
 					{meditation.title}
 				</AppText>
 				<AppText
 					variant="body"
 					tone="secondary"
-					className=""
-					style={{ marginTop: 10 }}
+					className="mt-2.5"
 				>
 					{meditation.description}
 				</AppText>
@@ -153,7 +160,7 @@ export default function MeditationDetailScreen() {
 						radius="lg"
 						className={cn("mt-5", "p-6 gap-2")}
 					>
-						<Info
+						<HugeiconsIcon icon={Info}
 							size={19}
 							color={colors.primary}
 							strokeWidth={1.7}
@@ -227,7 +234,7 @@ export default function MeditationDetailScreen() {
 function Meta({ label, value }: { label: string; value: string }) {
 	return (
 		<View
-			className={cn("gap-1", "bg-surface rounded-[18px] p-4")}
+			className={cn("gap-1", "bg-surface rounded-2xl p-4")}
 			style={{ minWidth: 90 }}
 		>
 			<AppText variant="caption" tone="secondary" uppercase>

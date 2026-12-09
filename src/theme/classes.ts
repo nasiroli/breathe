@@ -9,7 +9,7 @@ export const toneClass = {
 
 export const radiusClass = {
 	sm: "rounded-xl",
-	md: "rounded-[18px]",
+	md: "rounded-2xl",
 	lg: "rounded-3xl",
 	xl: "rounded-4xl",
 	pill: "rounded-full",

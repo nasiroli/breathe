@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft01Icon as ArrowLeft } from "@hugeicons/core-free-icons";
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

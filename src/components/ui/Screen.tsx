@@ -57,6 +57,7 @@ export function Screen({
       contentContainerClassName={cn(padded ? '' : 'px-0', contentContainerClassName)}
       contentContainerStyle={containerStyle}
       showsVerticalScrollIndicator={false}
+      contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       style={style}
       {...scrollProps}>

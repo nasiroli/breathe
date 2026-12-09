@@ -1,35 +1,15 @@
-import { NatureArt, artVariant } from "@/components/illustrations/NatureArt";
-import {
-    listExercises,
-    listMeditations,
-    toggleFavorite,
-} from "@/database/repositories/content";
-import { addMoodEntry, getLatestMood } from "@/database/repositories/journal";
-import {
-    getDailyActivitySince,
-    getRecentSessions,
-} from "@/database/repositories/sessions";
-import type {
-    BreathingExercise,
-    Meditation,
-    Mood,
-    MoodEntry,
-    Session,
-} from "@/types";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { toast } from "@backpackapp-io/react-native-toast";
+import { useAddMoodMutation, useToggleFavoriteMutation } from "@/data/mutations";
+import { useHomeQuery, type HomeData } from "@/data/queries";
+import { useRefreshOnFocus } from "@/data/useRefreshOnFocus";
 import { greeting, minutesLabel } from "@/utils/format";
-import { format, isToday, startOfDay } from "date-fns";
-import {
-    ArrowRight,
-    Flower2,
-    Moon,
-    Quote,
-    Settings2,
-    Sparkles,
-    Wind,
-} from "lucide-react-native";
+import { isToday } from "date-fns";
+import { ArrowRight01Icon as ArrowRight, Flower01Icon as Flower2, Moon01Icon as Moon, QuoteIcon as Quote, Settings02Icon as Settings2, SparklesIcon as Sparkles, WindIcon as Wind } from "@hugeicons/core-free-icons";
 import { Pressable, View } from "react-native";
 
 import { ExerciseCard } from "@/components/cards/ExerciseCard";
+import { NatureArt, artVariant } from "@/components/illustrations/NatureArt";
 import { MeditationCard } from "@/components/cards/MeditationCard";
 import { SessionCard } from "@/components/cards/SessionCard";
 import { MoodSelector } from "@/components/journal/MoodSelector";
@@ -43,24 +23,14 @@ import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Screen } from "@/components/ui/Screen";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { QUOTES } from "@/constants/app";
-import { getDatabase } from "@/database";
-import { useLocalData } from "@/hooks/useLocalData";
 import { discardSession } from "@/services/sessions/sessionService";
 import { useAppStore } from "@/stores/appStore";
 import { useSessionStore } from "@/stores/sessionStore";
-import { useColors } from "@/theme";
+import { useColors, useTheme } from "@/theme";
 import { feedback } from "@/utils/haptics";
-import { router } from "expo-router";
-import { useState } from "react";
-
-type HomeData = {
-	exercises: BreathingExercise[];
-	meditations: Meditation[];
-	sessions: Session[];
-	latestMood: MoodEntry | null;
-	todayMinutes: number;
-	todaySessions: number;
-};
+import { router, Stack, Link } from "expo-router";
+import type { Mood } from "@/types";
+import { largeTitleOptions } from "@/theme/nativeHeader";
 
 const EMPTY: HomeData = {
 	exercises: [],
@@ -71,78 +41,59 @@ const EMPTY: HomeData = {
 	todaySessions: 0,
 };
 
-async function loadHome(): Promise<HomeData> {
-	const db = await getDatabase();
-	const [exercises, meditations, sessions, latestMood, activity] =
-		await Promise.all([
-			listExercises(db),
-			listMeditations(db),
-			getRecentSessions(db, 8),
-			getLatestMood(db),
-			getDailyActivitySince(
-				db,
-				format(startOfDay(new Date()), "yyyy-MM-dd"),
-			),
-		]);
-	const today = activity.find(
-		a => a.activity_date === format(new Date(), "yyyy-MM-dd"),
-	);
-	return {
-		exercises,
-		meditations,
-		sessions,
-		latestMood,
-		todayMinutes: today?.total_minutes ?? 0,
-		todaySessions: today?.completed_sessions ?? 0,
-	};
-}
-
 export default function HomeScreen() {
-	const colors = useColors();
-	const { data, refresh, error } = useLocalData(loadHome, EMPTY);
+	const { colors, isDark } = useTheme();
+	const { data, error, refetch } = useHomeQuery();
+	useRefreshOnFocus();
+	const addMood = useAddMoodMutation();
+	const toggleFavorite = useToggleFavoriteMutation();
 	const settings = useAppStore(s => s.settings);
 	const activeSession = useSessionStore(s => s.active);
 	const recoverable = useSessionStore(s => s.recoverable);
-	const [savingMood, setSavingMood] = useState(false);
+	const home = data ?? EMPTY;
+	const headerInk = isDark ? colors.background : colors.primaryStrong;
+	const headerRight = () => (
+		<Link href={{ pathname: "/settings" }} asChild>
+			<Pressable
+				accessibilityRole="button"
+				accessibilityLabel="Open settings"
+				className="p-1.5 active:opacity-70">
+				<HugeiconsIcon icon={Settings2} size={20} color={headerInk} strokeWidth={2} />
+			</Pressable>
+		</Link>
+	);
 
 	const featured =
-		data.exercises.find(e => e.slug === "box-breathing") ??
-		data.exercises[0];
+		home.exercises.find(e => e.slug === "box-breathing") ??
+		home.exercises[0];
 	const recommended =
-		data.meditations.find(m => m.category === "Sleep Meditation") ??
-		data.meditations[0];
+		home.meditations.find(m => m.category === "Sleep Meditation") ??
+		home.meditations[0];
 	const checkedInToday =
-		data.latestMood && isToday(new Date(data.latestMood.created_at));
+		home.latestMood && isToday(new Date(home.latestMood.created_at));
 	const goalProgress = Math.min(
 		1,
-		data.todayMinutes / Math.max(1, settings.dailyGoalMinutes),
+		home.todayMinutes / Math.max(1, settings.dailyGoalMinutes),
 	);
 	const quote = QUOTES[new Date().getDate() % QUOTES.length];
-	const lastSession = data.sessions[0];
+	const lastSession = home.sessions[0];
 
-	const chooseMood = async (mood: Mood) => {
-		if (savingMood) return;
-		setSavingMood(true);
-		try {
-			const db = await getDatabase();
-			await addMoodEntry(db, mood, null);
-			await refresh();
-		} finally {
-			setSavingMood(false);
-		}
+	const chooseMood = (mood: Mood) => {
+		if (addMood.isPending) return;
+		void toast.promise(addMood.mutateAsync({ mood, note: null }), {
+			loading: "Saving your check-in…",
+			success: "Check-in saved",
+			error: "Could not save your check-in",
+		});
 	};
 
-	const toggleExerciseFavorite = async (id: number) => {
-		const db = await getDatabase();
-		await toggleFavorite(db, "exercise", id);
+	const toggleExerciseFavorite = (id: number) => {
 		void feedback("selection", settings.haptics);
-		await refresh();
+		toggleFavorite.mutate({ itemType: "exercise", itemId: id });
 	};
 
-	const toggleMeditationFavorite = async (id: number) => {
-		const db = await getDatabase();
-		await toggleFavorite(db, "meditation", id);
-		await refresh();
+	const toggleMeditationFavorite = (id: number) => {
+		toggleFavorite.mutate({ itemType: "meditation", itemId: id });
 	};
 
 	const resumeSession = () => {
@@ -175,28 +126,18 @@ export default function HomeScreen() {
 	};
 
 	return (
-		<Screen bottomInset={24}>
-			<View className="flex-row items-start justify-between gap-3">
-				<View className="flex-1 gap-1">
-					<AppText variant="caption" tone="secondary" uppercase>
-						{format(new Date(), "EEEE, d MMMM")}
-					</AppText>
-					<AppText variant="display" className="mt-0.5">
-						{greeting()}
-					</AppText>
-					<AppText variant="body" tone="secondary">
-						A little space to breathe today.
-					</AppText>
-				</View>
-				<IconButton
-					icon={Settings2}
-					label="Open settings"
-					onPress={() => router.push("/settings")}
-				/>
+		<>
+		<Stack.Screen options={{ ...largeTitleOptions(greeting()), headerRight }} />
+
+		<Screen bottomInset={24} safeTop={false}>
+			<View className="flex-1 gap-1">
+				<AppText variant="body" tone="secondary">
+					A little space to breathe today.
+				</AppText>
 			</View>
 
 			{error ? (
-				<ErrorState message={error} onRetry={() => void refresh()} />
+				<ErrorState message={error?.message ?? "Could not load your practice."} onRetry={() => void refetch()} />
 			) : null}
 
 			{recoverable && activeSession ? (
@@ -241,7 +182,7 @@ export default function HomeScreen() {
 				{checkedInToday ? (
 					<View className="flex-row items-center gap-3">
 						<View className="w-11 h-11 rounded-full bg-primary-soft items-center justify-center">
-							<Sparkles
+							<HugeiconsIcon icon={Sparkles}
 								size={20}
 								color={colors.primary}
 								strokeWidth={1.7}
@@ -351,23 +292,23 @@ export default function HomeScreen() {
 			>
 				<ProgressRing
 					progress={goalProgress}
-					centerLabel={`${Math.round(data.todayMinutes)}m`}
+					centerLabel={`${Math.round(home.todayMinutes)}m`}
 					centerCaption={`of ${settings.dailyGoalMinutes}m`}
 				/>
 				<View className="flex-1 shrink">
 					<AppText variant="title">
-						{data.todayMinutes >= settings.dailyGoalMinutes
+						{home.todayMinutes >= settings.dailyGoalMinutes
 							? "Goal reached"
 							: "Your daily goal"}
 					</AppText>
 					<AppText variant="small" tone="secondary" className="mt-1">
-						{data.todayMinutes >= settings.dailyGoalMinutes
+						{home.todayMinutes >= settings.dailyGoalMinutes
 							? "Wonderful. Anything more is a gift to yourself."
-							: `${Math.max(0, Math.ceil(settings.dailyGoalMinutes - data.todayMinutes))} minutes left, at your own pace.`}
+							: `${Math.max(0, Math.ceil(settings.dailyGoalMinutes - home.todayMinutes))} minutes left, at your own pace.`}
 					</AppText>
 					<ProgressBar progress={goalProgress} className="mt-4" />
 					<AppText variant="caption" tone="muted" className="mt-2">
-						{`${data.todaySessions} ${data.todaySessions === 1 ? "session" : "sessions"} · ${minutesLabel(data.todayMinutes)} today`}
+						{`${home.todaySessions} ${home.todaySessions === 1 ? "session" : "sessions"} · ${minutesLabel(home.todayMinutes)} today`}
 					</AppText>
 				</View>
 			</Card>
@@ -399,7 +340,7 @@ export default function HomeScreen() {
 			<SectionHeader title="A thought for today" />
 			<Card tone="muted" radius="xl" className="p-6 overflow-hidden">
 				<View
-					className="absolute rounded-[18px]"
+					className="absolute rounded-2xl"
 					style={{
 						right: -30,
 						top: -30,
@@ -410,7 +351,7 @@ export default function HomeScreen() {
 				>
 					<NatureArt variant={artVariant("hills")} idSuffix="quote" />
 				</View>
-				<Quote
+				<HugeiconsIcon icon={Quote}
 					size={22}
 					color={colors.primary}
 					strokeWidth={1.5}
@@ -447,7 +388,7 @@ export default function HomeScreen() {
 								{minutesLabel(lastSession.elapsed_seconds / 60)}
 							</AppText>
 						</View>
-						<ArrowRight
+						<HugeiconsIcon icon={ArrowRight}
 							size={20}
 							color={colors.primary}
 							strokeWidth={1.7}
@@ -456,19 +397,20 @@ export default function HomeScreen() {
 				</>
 			) : null}
 
-			{data.sessions.length > 0 ? (
+			{home.sessions.length > 0 ? (
 				<>
 					<SectionHeader
 						title="Recently completed"
 						actionLabel="Progress"
 						onAction={() => router.push("/(tabs)/progress")}
 					/>
-					{data.sessions.slice(0, 3).map(session => (
+					{home.sessions.slice(0, 3).map(session => (
 						<SessionCard key={session.id} session={session} />
 					))}
 				</>
 			) : null}
 		</Screen>
+		</>
 	);
 }
 
@@ -489,8 +431,8 @@ function QuickAction({
 			accessibilityLabel={label}
 			className="flex-1 items-center rounded-3xl bg-surface py-6 active:opacity-85"
 		>
-			<View className="w-[46px] h-[46px] rounded-full bg-primary-soft items-center justify-center">
-				<Icon size={22} color={colors.primary} strokeWidth={1.7} />
+			<View className="w-11 h-11 rounded-full bg-primary-soft items-center justify-center">
+				<HugeiconsIcon icon={Icon} size={22} color={colors.primary} strokeWidth={1.7} />
 			</View>
 			<AppText variant="smallStrong" className="mt-2">
 				{label}

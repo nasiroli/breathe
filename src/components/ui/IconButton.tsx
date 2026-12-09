@@ -1,12 +1,12 @@
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react-native";
 
 import { useColors } from '@/theme';
 import { cn } from '@/utils/cn';
 import { feedback } from '@/utils/haptics';
 
 type IconButtonProps = {
-  icon: LucideIcon;
+  icon: IconSvgElement;
   onPress: () => void;
   label: string;
   size?: number;
@@ -54,7 +54,7 @@ export function IconButton({
       }}
       className={cn('items-center justify-center rounded-full active:opacity-70', TONE_CLASS[tone], disabled ? 'opacity-60' : '', className)}
       style={[{ width: size, height: size }, style]}>
-      <Icon size={iconSize} color={color} fill={iconFill ?? 'none'} strokeWidth={1.8} />
+      <HugeiconsIcon icon={Icon} size={iconSize} color={color} fill={iconFill ?? "none"} strokeWidth={1.8} />
     </Pressable>
   );
 }

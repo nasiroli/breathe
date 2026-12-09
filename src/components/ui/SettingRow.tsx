@@ -1,8 +1,9 @@
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { Pressable, Switch, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { useColors } from "@/theme";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRightIcon as ChevronRight } from "@hugeicons/core-free-icons";
 
 type SettingRowProps = {
 	label: string;
@@ -59,7 +60,7 @@ export function SettingRow({
 				</AppText>
 			) : null}
 			{onPress && switchValue === undefined ? (
-				<ChevronRight
+				<HugeiconsIcon icon={ChevronRight}
 					size={18}
 					color={colors.textMuted}
 					strokeWidth={1.7}

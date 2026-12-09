@@ -1,8 +1,9 @@
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { AppText } from "@/components/ui/AppText";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useColors } from "@/theme";
-import { CircleExclamationPoint } from "lucide-react-native";
+import { AlertCircleIcon as CircleExclamationPoint } from "@hugeicons/core-free-icons";
 import { View } from "react-native";
 
 type ErrorStateProps = {
@@ -15,7 +16,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
 	return (
 		<Card tone="soft" radius="lg" className="self-stretch p-6 gap-2">
 			<View className="flex-row items-center gap-2.5">
-				<CircleExclamationPoint
+				<HugeiconsIcon icon={CircleExclamationPoint}
 					size={20}
 					color={colors.danger}
 					strokeWidth={1.7}

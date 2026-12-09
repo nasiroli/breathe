@@ -1,4 +1,5 @@
-import { Heart, Play } from "lucide-react-native";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { HeartIcon as Heart, PlayIcon as Play } from "@hugeicons/core-free-icons";
 import { NatureArt, artVariant } from "@/components/illustrations/NatureArt";
 
 import { AppText } from "@/components/ui/AppText";
@@ -37,8 +38,8 @@ export function MeditationCard({
 		>
 			<View
 				className={cn(
-					"bg-primary-soft overflow-hidden rounded-[18px] justify-end",
-					wide ? "w-full h-33" : "w-[78px] h-[78px]",
+					"bg-primary-soft overflow-hidden rounded-2xl justify-end",
+					wide ? "w-full h-33" : "w-20 h-20",
 				)}
 			>
 				<NatureArt
@@ -47,7 +48,7 @@ export function MeditationCard({
 				/>
 				{wide ? (
 					<View className="absolute right-2.5 bottom-2.5 w-8 h-8 rounded-full bg-surface items-center justify-center">
-						<Play
+						<HugeiconsIcon icon={Play}
 							size={18}
 							color={colors.primary}
 							fill={colors.primary}

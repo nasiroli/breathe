@@ -1,5 +1,6 @@
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { View } from 'react-native';
-import { Heart, Pause, Play } from 'lucide-react-native';
+import { HeartIcon as Heart, PauseIcon as Pause, PlayIcon as Play } from "@hugeicons/core-free-icons";
 
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
@@ -23,16 +24,16 @@ export function SoundCard({ track, playing, onPress, onToggleFavorite }: SoundCa
       padded={false}
       radius="lg"
       accessibilityLabel={`${track.title} sound. ${playing ? 'Playing' : 'Play'}`}
-      className="w-[48%] mb-3.5">
-      <View className="w-full h-[120px] overflow-hidden rounded-[18px] bg-primary-soft">
+      className="mb-3">
+      <View className="w-full h-30 overflow-hidden rounded-2xl bg-primary-soft">
         <NatureArt variant={artVariant(track.artwork)} idSuffix={`track-${track.id}`} />
-        <View className="absolute left-2.5 bottom-2.5 w-[30px] h-[30px] rounded-full bg-surface items-center justify-center">
-          {playing ? <Pause size={16} color={colors.primary} fill={colors.primary} /> : <Play size={16} color={colors.primary} fill={colors.primary} />}
+        <View className="absolute left-2.5 bottom-2.5 w-8 h-8 rounded-full bg-surface items-center justify-center">
+          {playing ? <HugeiconsIcon icon={Pause} size={16} color={colors.primary} fill={colors.primary} /> : <HugeiconsIcon icon={Play} size={16} color={colors.primary} fill={colors.primary} />}
         </View>
       </View>
       <View className="gap-0.5 pt-2 px-1 pb-2">
         <AppText variant="bodyStrong" numberOfLines={1}>{track.title}</AppText>
-        <AppText variant="small" tone="secondary" numberOfLines={1}>{track.category}</AppText>
+        <AppText variant="small" tone="secondary" numberOfLines={1}>Seamless loop</AppText>
       </View>
       <IconButton
         icon={Heart}

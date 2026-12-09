@@ -1,23 +1,23 @@
-import { router } from 'expo-router';
+import { Flower01Icon as Flower2, Moon01Icon as Moon, Search01Icon as Search, Timer01Icon as Timer } from "@hugeicons/core-free-icons";
+import {ScrollView, TextInput, View} from 'react-native';
 import { useMemo, useState } from 'react';
-import {ScrollView,  TextInput, View} from 'react-native';
-import { Flower2, Moon, Search, Timer } from 'lucide-react-native';
 
-import { MeditationCard } from '@/components/cards/MeditationCard';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { MEDITATION_CATEGORIES } from '@/constants/app';
+import { MeditationCard } from '@/components/cards/MeditationCard';
 import { Screen } from '@/components/ui/Screen';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { MEDITATION_CATEGORIES } from '@/constants/app';
-import { getDatabase } from '@/database';
-import { listMeditations, toggleFavorite } from '@/database/repositories/content';
-import { useLocalData } from '@/hooks/useLocalData';
-import { useTheme } from '@/theme';
-import type { Meditation } from '@/types';
 import { cn } from '@/utils/cn';
+import { router } from 'expo-router';
+import { useColors } from '@/theme';
+import { useMeditationsQuery } from '@/data/queries';
+import { useRefreshOnFocus } from '@/data/useRefreshOnFocus';
+import { useToggleFavoriteMutation } from '@/data/mutations';
 
 const DURATION_FILTERS = [
   { label: 'Any length', max: Infinity },
@@ -27,8 +27,10 @@ const DURATION_FILTERS = [
 ];
 
 export default function MeditationLibraryScreen() {
-  const { colors, spacing } = useTheme();
-  const { data: meditations, refresh } = useLocalData<Meditation[]>(async () => listMeditations(await getDatabase()), []);
+  const colors = useColors();
+  const { data: meditations = [] } = useMeditationsQuery();
+  useRefreshOnFocus();
+  const toggleFavorite = useToggleFavoriteMutation();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string>('All');
   const [maxDuration, setMaxDuration] = useState<number>(Infinity);
@@ -48,21 +50,19 @@ export default function MeditationLibraryScreen() {
 
   const recommended = meditations.filter((m) => m.category === 'Sleep Meditation' || m.category === 'Stress Relief').slice(0, 4);
 
-  const toggle = async (id: number) => {
-    await toggleFavorite(await getDatabase(), 'meditation', id);
-    await refresh();
+  const toggle = (id: number) => {
+    toggleFavorite.mutate({ itemType: 'meditation', itemId: id });
   };
 
   const open = (id: number) => router.push({ pathname: '/(tabs)/meditate/[meditationId]', params: { meditationId: String(id) } });
 
   return (
-    <Screen bottomInset={24}>
+    <Screen bottomInset={24} safeTop={false}>
       <AppText variant="caption" tone="secondary" uppercase>Meditation</AppText>
-      <AppText variant="display">Sit for a while</AppText>
       <AppText variant="body" tone="secondary" className="mt-2">Guided, silent and gentle practices for any moment.</AppText>
 
       <View className={cn("flex-row items-center h-12", "bg-surface rounded-full px-4 mt-8")} style={{ gap: 10 }}>
-        <Search size={19} color={colors.textMuted} strokeWidth={1.7} />
+        <HugeiconsIcon icon={Search} size={19} color={colors.textMuted} strokeWidth={1.7} />
         <TextInput
           value={search}
           onChangeText={setSearch}
@@ -70,35 +70,35 @@ export default function MeditationLibraryScreen() {
           placeholderTextColor={colors.textMuted}
           accessibilityLabel="Search meditations"
           returnKeyType="search"
-          className="flex-1 text-[15px] p-0" style={{ color: colors.text }}
+          className="flex-1 text-base p-0" style={{ color: colors.text }}
         />
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pr-2 gap-2 mt-4">
+      <View className="flex-row flex-wrap gap-2 mt-4">
         <Chip label="Duration" selected={showDuration} onPress={() => setShowDuration((v) => !v)} />
         <Chip label="♡ Favorites" selected={favoritesOnly} onPress={() => setFavoritesOnly((v) => !v)} />
         {MEDITATION_CATEGORIES.map((item) => (
           <Chip key={item} label={item} selected={category === item} onPress={() => setCategory(item)} />
         ))}
-      </ScrollView>
+      </View>
 
       {showDuration ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pr-2 gap-2 mt-2">
+        <View className="flex-row flex-wrap gap-2 mt-2">
           {DURATION_FILTERS.map((filter) => (
             <Chip key={filter.label} label={filter.label} selected={maxDuration === filter.max} onPress={() => setMaxDuration(filter.max)} />
           ))}
-        </ScrollView>
+        </View>
       ) : null}
 
       <View className={cn("flex-row", "gap-2 mt-8")}>
         <Card tone="soft" radius="lg" className="flex-1 p-4 gap-1" onPress={() => router.push('/meditation/silent')} accessibilityLabel="Start a silent meditation timer">
-          <Timer size={22} color={colors.primary} strokeWidth={1.7} />
-          <AppText variant="bodyStrong" className="" style={{ marginTop: 6 }}>Silent timer</AppText>
+          <HugeiconsIcon icon={Timer} size={22} color={colors.primary} strokeWidth={1.7} />
+          <AppText variant="bodyStrong" className="mt-1.5">Silent timer</AppText>
           <AppText variant="small" tone="secondary">Just you and the time</AppText>
         </Card>
         <Card tone="muted" radius="lg" className="flex-1 p-4 gap-1" onPress={() => router.push('/sleep')} accessibilityLabel="Open sleep and relaxation">
-          <Moon size={22} color={colors.primary} strokeWidth={1.7} />
-          <AppText variant="bodyStrong" className="" style={{ marginTop: 6 }}>Sleep sounds</AppText>
+          <HugeiconsIcon icon={Moon} size={22} color={colors.primary} strokeWidth={1.7} />
+          <AppText variant="bodyStrong" className="mt-1.5">Sleep sounds</AppText>
           <AppText variant="small" tone="secondary">Drift off gently</AppText>
         </Card>
       </View>
@@ -106,7 +106,7 @@ export default function MeditationLibraryScreen() {
       {!favoritesOnly && category === 'All' && maxDuration === Infinity && !search.trim() && recommended.length ? (
         <>
           <SectionHeader title="Wind-down favourites" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: spacing.lg }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pr-6">
             {recommended.map((meditation) => (
               <MeditationCard key={`rec-${meditation.id}`} meditation={meditation} variant="wide" onPress={() => open(meditation.id)} onToggleFavorite={() => toggle(meditation.id)} />
             ))}

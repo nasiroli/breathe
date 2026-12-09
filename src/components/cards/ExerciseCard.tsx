@@ -1,6 +1,7 @@
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { NatureArt, artVariant } from "@/components/illustrations/NatureArt";
 import { parsePattern, patternSummary } from "@/utils/breathing";
-import { Clock3, Heart } from "lucide-react-native";
+import { Clock01Icon as Clock3, HeartIcon as Heart } from "@hugeicons/core-free-icons";
 
 import { AppText } from "@/components/ui/AppText";
 import { Card } from "@/components/ui/Card";
@@ -41,7 +42,7 @@ export function ExerciseCard({
 			<View
 				className={cn(
 					"bg-primary-soft overflow-hidden",
-					featured ? "w-full h-[150px]" : "w-24 h-full",
+					featured ? "w-full h-38" : "w-24 h-28",
 				)}
 			>
 				<NatureArt
@@ -88,7 +89,7 @@ export function ExerciseCard({
 					{exercise.description}
 				</AppText>
 				<View className="flex-row items-center gap-1.5 mt-0.5">
-					<Clock3
+					<HugeiconsIcon icon={Clock3}
 						size={13}
 						color={colors.textMuted}
 						strokeWidth={1.7}
@@ -105,7 +106,7 @@ export function ExerciseCard({
 				) : null}
 			</View>
 			{!featured ? (
-				<View className="w-1 bg-primary-soft rounded-r-[24px]" />
+				<View className="w-1 bg-primary-soft rounded-r-3xl" />
 			) : null}
 		</Card>
 	);

@@ -10,6 +10,7 @@ export default function SleepSummaryScreen() {
       summary={summary}
       onDone={() => router.replace('/sleep')}
       onJournal={() => router.push('/journal/create')}
+      doneLabel="Back to sleep sounds"
     />
   );
 }

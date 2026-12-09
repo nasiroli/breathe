@@ -31,11 +31,11 @@ export function MoodSelector({ value, onChange, compact }: MoodSelectorProps) {
             accessibilityState={{ selected }}
             className="flex-1 items-center gap-1.5 active:opacity-75">
             <View
-              className={cn('items-center justify-center rounded-full', selected ? 'border-[2.5px] border-primary' : '')}
+              className={cn('items-center justify-center rounded-full', selected ? 'border-2 border-primary' : '')}
               style={{ backgroundColor: mood.color, width: compact ? 44 : 52, height: compact ? 44 : 52 }}>
-              <AppText className={compact ? 'text-[20px]' : 'text-[24px]'}>{mood.emoji}</AppText>
+              <AppText className={compact ? 'text-xl' : 'text-2xl'}>{mood.emoji}</AppText>
             </View>
-            <AppText variant="caption" tone={selected ? 'primary' : 'secondary'} className="text-[12px] tracking-normal">
+            <AppText variant="caption" tone={selected ? 'primary' : 'secondary'} className="text-xs tracking-normal">
               {mood.label}
             </AppText>
           </Pressable>

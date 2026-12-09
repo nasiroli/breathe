@@ -1,0 +1,18 @@
+export const queryKeys = {
+  home: ['home'] as const,
+  statistics: ['statistics'] as const,
+  exercises: ['exercises'] as const,
+  exercise: (id: number) => ['exercise', id] as const,
+  meditations: ['meditations'] as const,
+  meditation: (id: number) => ['meditation', id] as const,
+  tracks: ['tracks'] as const,
+  track: (slug: string) => ['track', slug] as const,
+  sleep: ['sleep'] as const,
+  journalHome: ['journal', 'home'] as const,
+  journalEntries: ['journal', 'entries'] as const,
+  journalEntry: (id: number) => ['journal', 'entry', id] as const,
+  journalEditor: (id: number | null) => ['journal', 'editor', id ?? 'new'] as const,
+  moods: (limit: number) => ['moods', limit] as const,
+  recentSessions: (limit: number) => ['sessions', 'recent', limit] as const,
+  reminders: ['reminders'] as const,
+};

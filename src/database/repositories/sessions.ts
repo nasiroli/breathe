@@ -45,7 +45,7 @@ export async function saveSession(db: SQLiteDatabase, input: SaveSessionInput): 
     if (minutes > 0) {
       const column = MINUTE_COLUMN[input.type];
       const date = format(new Date(input.completedAt), 'yyyy-MM-dd');
-      const sessionsCount = input.status === 'completed' ? 1 : 0;
+      const sessionsCount = input.status === 'abandoned' ? 0 : 1;
       await db.runAsync(
         `INSERT INTO daily_activity (activity_date, total_minutes, ${column}, completed_sessions)
          VALUES (?, ?, ?, ?)
@@ -127,7 +127,7 @@ export async function getTopCategories(db: SQLiteDatabase): Promise<{ title: str
     `SELECT COALESCE(m.category, 'Silent Meditation') AS title, COUNT(*) AS count
      FROM sessions s LEFT JOIN meditations m ON s.reference_id = m.id
      WHERE s.type = 'meditation' AND s.status != 'abandoned'
-     GROUP BY title ORDER BY count DESC, title LIMIT 4`,
+     GROUP BY 1 ORDER BY count DESC, 1 LIMIT 4`,
   );
 }
 

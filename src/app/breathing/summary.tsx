@@ -8,7 +8,7 @@ export default function BreathingSummaryScreen() {
   return (
     <SessionSummary
       summary={summary}
-      onDone={() => router.replace('/(tabs)')}
+      onDone={() => router.replace('/')}
       onJournal={() => router.push('/journal/create')}
     />
   );

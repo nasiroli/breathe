@@ -1,9 +1,10 @@
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
 import {AppState,  useWindowDimensions, View} from 'react-native';
-import { Pause, Play, Volume2, Vibrate, X, AudioLines } from 'lucide-react-native';
+import { PauseIcon as Pause, PlayIcon as Play, VolumeHighIcon as Volume2, VibrateIcon as Vibrate, Cancel01Icon as X, AudioLinesIcon as AudioLines } from "@hugeicons/core-free-icons";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BreathingOrb } from '@/components/breathing/BreathingOrb';
@@ -23,7 +24,7 @@ import { spacing, useColors } from '@/theme';
 import { getPhaseAt, PHASE_HINTS, PHASE_LABELS } from '@/utils/breathing';
 import { formatClock } from '@/utils/format';
 import { feedback } from '@/utils/haptics';
-import { useReducedMotionPreference } from '@/hooks/useLocalData';
+import { useReducedMotionPreference } from '@/hooks/useReducedMotionPreference';
 import { cn } from '@/utils/cn';
 
 export default function BreathingSessionScreen() {
@@ -144,7 +145,7 @@ export default function BreathingSessionScreen() {
       <LinearGradient colors={[colors.background, colors.surfaceMuted]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
 
       <View className={cn("flex-row items-center justify-between", "px-6")} style={{ paddingTop: insets.top + spacing.md }}>
-        <View className="" style={{ gap: 2 }}>
+        <View className="gap-0.5">
           <AppText variant="caption" tone="secondary" uppercase>{active.title}</AppText>
           <AppText variant="small" tone="secondary">{formatClock(elapsedSeconds)} elapsed</AppText>
         </View>
@@ -152,10 +153,10 @@ export default function BreathingSessionScreen() {
       </View>
 
       <View className="flex-1 items-center justify-center">
-        <AppText variant="caption" tone="primary" uppercase className="tracking-[2px]">
+        <AppText variant="caption" tone="primary" uppercase className="tracking-widest">
           {paused ? 'PAUSED' : phaseState ? PHASE_LABELS[phaseState.step.phase] : 'BREATHE'}
         </AppText>
-        <AppText variant="small" tone="secondary" className="mb-1" style={{ marginTop: 6 }}>
+        <AppText variant="small" tone="secondary" className="mt-1.5 mb-1">
           {paused ? 'Take your time' : phaseState ? PHASE_HINTS[phaseState.step.phase] : 'Follow your own rhythm'}
         </AppText>
 
@@ -169,7 +170,7 @@ export default function BreathingSessionScreen() {
           paused={paused}
         />
 
-        <AppText variant="display" className="" style={{ marginTop: 18 }}>{paused ? '–' : phaseState ? String(Math.max(1, Math.ceil(phaseState.remaining))) : '0'}</AppText>
+        <AppText variant="display" className="mt-4.5">{paused ? '–' : phaseState ? String(Math.max(1, Math.ceil(phaseState.remaining))) : '0'}</AppText>
         <AppText variant="caption" tone="secondary" uppercase>seconds in this phase</AppText>
       </View>
 
@@ -205,12 +206,12 @@ export default function BreathingSessionScreen() {
   );
 }
 
-function OptionDot({ icon: Icon, label, active }: { icon: typeof Pause; label: string; active: boolean }) {
+function OptionDot({ icon: Icon, label, active }: { icon: IconSvgElement; label: string; active: boolean }) {
   const colors = useColors();
   return (
     <View className="flex-row items-center" style={{ gap: 5 }} accessibilityLabel={`${label} ${active ? 'on' : 'off'}`}>
-      <Icon size={15} color={active ? colors.primary : colors.textMuted} strokeWidth={1.7} />
-      <AppText variant="caption" tone={active ? 'primary' : 'muted'} uppercase={false} className="text-[11px] tracking-normal">{label}</AppText>
+      <HugeiconsIcon icon={Icon} size={15} color={active ? colors.primary : colors.textMuted} strokeWidth={1.7} />
+      <AppText variant="caption" tone={active ? 'primary' : 'muted'} uppercase={false} className="text-xs tracking-normal">{label}</AppText>
     </View>
   );
 }

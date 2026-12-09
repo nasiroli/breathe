@@ -1,3 +1,4 @@
+import { HugeiconsIcon } from "@hugeicons/react-native";
 import { useEffect, useState } from "react";
 
 import { AppText } from "@/components/ui/AppText";
@@ -7,7 +8,7 @@ import { setSleepTimer } from "@/services/audio/audioService";
 import { useAudioStore } from "@/stores/audioStore";
 import { useColors } from "@/theme";
 import { formatClock } from "@/utils/format";
-import { Timer } from "lucide-react-native";
+import { Timer01Icon as Timer } from "@hugeicons/core-free-icons";
 import { View } from "react-native";
 
 const PRESETS = [5, 10, 15, 30, 45, 60];
@@ -39,7 +40,7 @@ export function SleepTimerSheet({ visible, onClose }: SleepTimerSheetProps) {
 		>
 			{endsAt ? (
 				<View className="flex-row items-center gap-3 rounded-2xl bg-primary-soft p-6 mb-6">
-					<Timer size={20} color={colors.primary} strokeWidth={1.7} />
+					<HugeiconsIcon icon={Timer} size={20} color={colors.primary} strokeWidth={1.7} />
 					<View className="flex-1 shrink">
 						<AppText variant="bodyStrong">
 							{formatClock(remaining)} remaining
